@@ -246,12 +246,15 @@ public class AzureBackendClient extends AbstractBackendListenerClient {
 
         if (logResponseData == DataLoggingOption.Always ||
                 (logResponseData == DataLoggingOption.OnFailure && !sr.isSuccessful())) {
+            String rawResponseData = sr.getResponseDataAsString();
             String responseData;
-            if (sr.getResponseDataAsString().length() > MAX_DATA_LENGTH) {
+            if (rawResponseData == null) {
+                responseData = "[NULL RESPONSE BODY]";
+            } else if (rawResponseData.length() > MAX_DATA_LENGTH) {
                 log.warn("Response data is too long, truncating it to {} characters", MAX_DATA_LENGTH);
-                responseData = sr.getResponseDataAsString().substring(0, MAX_DATA_LENGTH) + "...[TRUNCATED]";
+                responseData = rawResponseData.substring(0, MAX_DATA_LENGTH) + "...[TRUNCATED]";
             } else {
-                responseData = sr.getResponseDataAsString();
+                responseData = rawResponseData;
             }
             properties.put("ResponseData", responseData);
         }
